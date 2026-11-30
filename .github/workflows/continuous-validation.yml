@@ -1,0 +1,38 @@
+name: Continuous Validation Evidence
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  documentation-validation:
+    name: Validate submission and generate evidence
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout submitted commit
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run automated documentation validation
+        run: python tests/validate_submission.py
+
+      - name: Upload validation evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: continuous-validation-evidence
+          path: |
+            validation-report.md
+            validation-report.json
+          if-no-files-found: warn
+          retention-days: 30
